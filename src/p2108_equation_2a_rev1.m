@@ -7,7 +7,7 @@ arguments
     nu double
 end
 J = zeros(size(nu));
-m = nu > -0.78;
+m = ~(nu <= -0.78);                     % as NTIA: NaN goes to the diffraction branch and stays NaN
 term1 = sqrt((nu(m) - 0.1).^2 + 1);
 J(m) = 6.9 + 20 * log10(term1 + nu(m) - 0.1);
 A_h_db = J - 6.03;
