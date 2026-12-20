@@ -24,7 +24,8 @@ for k = 1:nargin
     if isequal(size(x), sz)
         varargout{k} = x;
     else
-        reps = sz ./ [size(x), ones(1, numel(sz) - ndims(x))];
+        reps = sz;                              % repeat only where x has length 1 and the common size differs
+        reps(size(x, 1:numel(sz)) == sz) = 1;    % (0/0 = NaN broke empty inputs, red team RT-03)
         varargout{k} = repmat(x, reps);
     end
 end
