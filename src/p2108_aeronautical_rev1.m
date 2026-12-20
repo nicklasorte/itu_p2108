@@ -1,5 +1,9 @@
 function [L_ces_db, rtn] = p2108_aeronautical_rev1(f_ghz, theta_deg, p, opts)
-%P2108_AERONAUTICAL_REV1 Earth-space and aeronautical statistical clutter loss, ITU-R P.2108 Annex 1 sec. 3.3.
+%P2108_AERONAUTICAL_REV1 Earth-space and aeronautical statistical clutter loss, ITU-R P.2108-1 Annex 1 sec. 3.3.
+%   Note: P.2108-2 (11/2026) replaces section 3.3 with a different model
+%   (line-of-sight, foliage, and non-line-of-sight terms, 0.5-100 GHz, with
+%   ground station and clutter heights as inputs). This function is the
+%   superseded P.2108-1 model, as in the NTIA reference v1.1.
 %   [L_ces_db, rtn] = P2108_AERONAUTICAL_REV1(f_ghz, theta_deg, p) returns
 %   the clutter loss (dB) not exceeded for p percent of locations, for a
 %   ground terminal in urban or suburban clutter and an airborne or space
@@ -24,14 +28,14 @@ function [L_ces_db, rtn] = p2108_aeronautical_rev1(f_ghz, theta_deg, p, opts)
 %   Port of src/AeronauticalStatisticalModel.cpp of the NTIA reference
 %   implementation (github.com/NTIA/p2108, v1.1), vectorized.
 arguments
-    f_ghz double
-    theta_deg double
-    p double
+    f_ghz {mustBeNumericOrLogical, mustBeReal}
+    theta_deg {mustBeNumericOrLogical, mustBeReal}
+    p {mustBeNumericOrLogical, mustBeReal}
     opts.error_mode (1,1) string {mustBeMember(opts.error_mode, ["error", "code"])} = "error"
     opts.q_inverse (1,1) string {mustBeMember(opts.q_inverse, ["ntia", "exact"])} = "ntia"
 end
 c = p2108_constants_rev1();
-[f_ghz, theta_deg, p] = p2108_expand_rev1(f_ghz, theta_deg, p);
+[f_ghz, theta_deg, p] = p2108_expand_rev1(double(f_ghz), double(theta_deg), double(p));
 rtn = zeros(size(f_ghz));
 rtn(p <= 0 | p >= 100) = c.ERROR33_PERCENTAGE;
 rtn(theta_deg < 0 | theta_deg > 90) = c.ERROR33_THETA;

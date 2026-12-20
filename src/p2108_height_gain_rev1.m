@@ -21,15 +21,15 @@ function [A_h_db, rtn] = p2108_height_gain_rev1(f_ghz, h_m, w_s_m, R_m, clutter_
 %   Port of src/HeightGainTerminalCorrectionModel.cpp of the NTIA reference
 %   implementation (github.com/NTIA/p2108, v1.1), vectorized.
 arguments
-    f_ghz double
-    h_m double
-    w_s_m double
-    R_m double
-    clutter_type double
+    f_ghz {mustBeNumericOrLogical, mustBeReal}
+    h_m {mustBeNumericOrLogical, mustBeReal}
+    w_s_m {mustBeNumericOrLogical, mustBeReal}
+    R_m {mustBeNumericOrLogical, mustBeReal}
+    clutter_type {mustBeNumericOrLogical, mustBeReal}
     opts.error_mode (1,1) string {mustBeMember(opts.error_mode, ["error", "code"])} = "error"
 end
 c = p2108_constants_rev1();
-[f_ghz, h_m, w_s_m, R_m, clutter_type] = p2108_expand_rev1(f_ghz, h_m, w_s_m, R_m, clutter_type);
+[f_ghz, h_m, w_s_m, R_m, clutter_type] = p2108_expand_rev1(double(f_ghz), double(h_m), double(w_s_m), double(R_m), double(clutter_type));
 rtn = zeros(size(f_ghz));
 rtn(R_m <= 0) = c.ERROR31_CLUTTER_HEIGHT;               % reverse order: first failing check wins
 rtn(w_s_m <= 0) = c.ERROR31_STREET_WIDTH;
