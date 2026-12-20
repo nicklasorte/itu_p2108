@@ -1,6 +1,6 @@
 # itu_p2108
 
-MATLAB implementation of [Recommendation ITU-R P.2108-1](https://www.itu.int/rec/R-REC-P.2108/en), "Prediction of clutter loss." The code ports the NTIA reference implementation ([NTIA/p2108](https://github.com/NTIA/p2108), v1.1, commit `eadb58f`) and vectorizes it.
+MATLAB implementation of Recommendation ITU-R P.2108-1, "Prediction of clutter loss." [P.2108-2](https://www.itu.int/rec/R-REC-P.2108/en) (11/2026) is now in force: its sections 3.1 and 3.2 are unchanged, but it replaces section 3.3 (see [Known limits](#known-limits)). The code ports the NTIA reference implementation ([NTIA/p2108](https://github.com/NTIA/p2108), v1.1, commit `eadb58f`) and vectorizes it.
 
 ## Models
 
@@ -8,7 +8,7 @@ MATLAB implementation of [Recommendation ITU-R P.2108-1](https://www.itu.int/rec
 |---|---|---|---|
 | 3.1 | `p2108_height_gain_rev1` | Height-gain terminal correction model | 0.03 GHz to 3 GHz |
 | 3.2 | `p2108_terrestrial_rev1` | Statistical clutter loss for terrestrial paths | 0.5 GHz to 67 GHz |
-| 3.3 | `p2108_aeronautical_rev1` | Statistical clutter loss for Earth-space and aeronautical paths | 10 GHz to 100 GHz |
+| 3.3 | `p2108_aeronautical_rev1` | Statistical clutter loss for Earth-space and aeronautical paths (P.2108-1; superseded) | 10 GHz to 100 GHz |
 
 Supporting functions: `p2108_inv_ccdf_rev1` (inverse complementary normal), `p2108_equation_2a_rev1`, `p2108_constants_rev1` (clutter types, default clutter heights, return codes), `p2108_expand_rev1`, and `p2108_report_rev1`.
 
@@ -40,14 +40,15 @@ All three models follow MATLAB implicit expansion, so any input can be a scalar,
 
 ## Validation
 
-Run `runtests("tests")` from the repository root. All 15 tests pass in MATLAB R2025b.
+Run `runtests("tests")` from the repository root. All 19 tests pass in MATLAB R2025b.
 
 | Evidence | Cases | Tolerance |
 |---|---|---|
 | NTIA official test vectors ([NTIA/p2108-test-data](https://github.com/NTIA/p2108-test-data)) | All three models | 0.1 dB, as in NTIA's own tests |
 | Compiled NTIA C++ v1.1 (`tools/p2108_reference_driver.cpp`) | 1,270 cases, including 1,200 seeded random cases and every return code | 1e-10 dB, and identical return codes |
 | NTIA unit values for Equation 2a | 3 values | 1e-13 |
-| Vectorized output against a scalar loop | 200 random cases | Exact |
+| Vectorized output against a scalar loop | 200 random cases per model | Exact |
+| NaN, empty, complex, and text inputs | All three models | NaN where NTIA gives NaN; empty grids; validator errors |
 | Properties: 2 km cap, increase with location percentage, grid and N-D shapes | Swept | Exact |
 
 To regenerate the C++ reference files, compile the driver against the NTIA source:
@@ -68,3 +69,12 @@ g++ -O2 -std=c++17 -DLIBRARY_NAME='"P2108"' -DLIBRARY_VERSION='"1.1"' \
 ## License and attribution
 
 This port follows the NTIA reference implementation, which is a work of the U.S. Government and isn't subject to copyright in the United States. See the [NTIA/p2108 license](https://github.com/NTIA/p2108/blob/main/LICENSE.md). Changes from the reference: vectorized MATLAB, implicit expansion, an optional exact inverse CCDF, and errors or return codes selected by `error_mode`.
+
+## Known limits
+
+- **Section 3.3 is superseded.** P.2108-2 (11/2026) replaces it with a line-of-sight, foliage, and non-line-of-sight model for 0.5 GHz to 100 GHz that also takes the ground station height and the median clutter height. `p2108_aeronautical_rev1` is the P.2108-1 model of the NTIA reference v1.1. A port of the P.2108-2 section 3.3 model is an open item.
+- **Distance for section 3.2.** The minimum path length is 0.25 km when the correction is applied at one end of the path, and 1.0 km when it's applied at both ends. `p2108_terrestrial_rev1` checks only 0.25 km.
+- **Error mode for batches.** With the default `error_mode="error"`, one invalid element stops the whole call. Use `error_mode="code"`, or filter the inputs first.
+- **Inputs** must be real and numeric (or logical). Text such as `'8'` and complex numbers are rejected.
+- The generator for the 1,200 seeded random C++ cases isn't in the repository; `tests/reference_cases_input.txt` holds the cases it produced.
+
